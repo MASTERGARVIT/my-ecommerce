@@ -6,17 +6,30 @@ import { useCartStore } from '@/store/cartStore'
 import Link from 'next/link'
 
 export default function ProductDetailPage() {
-  const { id } = useParams()
+  const params = useParams()
+  const id = params?.id
   const [product, setProduct] = useState(null)
   const [loading, setLoading] = useState(true)
   const [added, setAdded] = useState(false)
   const addItem = useCartStore((state) => state.addItem)
 
   useEffect(() => {
+    if (!id) return
+
+    console.log('Fetching product with id:', id)
+
     fetch(`/api/products/${id}`)
-      .then((res) => res.json())
+      .then((res) => {
+        console.log('Response status:', res.status)
+        return res.json()
+      })
       .then((data) => {
+        console.log('Product data:', data)
         setProduct(data)
+        setLoading(false)
+      })
+      .catch((err) => {
+        console.error('Fetch error:', err)
         setLoading(false)
       })
   }, [id])
@@ -48,22 +61,17 @@ export default function ProductDetailPage() {
 
   return (
     <main className="max-w-5xl mx-auto px-6 py-12">
-
-      {/* Back Link */}
       <Link href="/products" className="text-blue-600 hover:underline mb-8 inline-block">
         ← Back to Products
       </Link>
 
       <div className="bg-white rounded-xl shadow p-8 grid grid-cols-1 md:grid-cols-2 gap-10">
-
-        {/* Product Image */}
         <img
           src={product.image}
           alt={product.name}
           className="w-full h-80 object-cover rounded-xl"
         />
 
-        {/* Product Info */}
         <div className="flex flex-col justify-center">
           <h1 className="text-3xl font-bold mb-4">{product.name}</h1>
           <p className="text-gray-600 mb-6">{product.description}</p>
@@ -90,7 +98,6 @@ export default function ProductDetailPage() {
             {product.stock === 0 ? 'Out of Stock' : added ? '✓ Added to Cart!' : 'Add to Cart'}
           </button>
         </div>
-
       </div>
     </main>
   )

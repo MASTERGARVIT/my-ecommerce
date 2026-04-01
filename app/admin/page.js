@@ -1,6 +1,6 @@
 'use client'
-
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
 export default function AdminPage() {
   const [products, setProducts] = useState([])
@@ -14,6 +14,15 @@ export default function AdminPage() {
     image: '',
     stock: '',
   })
+
+  const router = useRouter()
+
+  useEffect(() => {
+    const auth = sessionStorage.getItem('admin_auth')
+    if (!auth) {
+      router.push('/admin/login')
+    }
+  }, [])
 
   useEffect(() => {
     fetchProducts()
@@ -76,7 +85,22 @@ export default function AdminPage() {
 
   return (
     <main className="max-w-5xl mx-auto px-6 py-12">
-      <h1 className="text-3xl font-bold mb-8">Admin Panel</h1>
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl font-bold">Admin Panel</h1>
+        <button
+            onClick={() => {
+             sessionStorage.removeItem('admin_auth')
+             router.push('/admin/login')
+            }}
+            className="bg-red-100 text-red-600 px-4 py-2 rounded-lg font-semibold hover:bg-red-200 transition">
+            Logout
+        </button>
+      </div>
+```
+
+Finally add your admin password to your `.env` file:
+```
+NEXT_PUBLIC_ADMIN_PASSWORD="your-secret-password-here"
 
       {/* Add Product Form */}
       <div className="bg-white rounded-xl shadow p-6 mb-10">
