@@ -1,52 +1,93 @@
 'use client'
-
+ 
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-
+ 
 export default function SuccessPage() {
-  const [show, setShow] = useState(false)
-
+  const searchParams = useSearchParams()
+  const orderId = searchParams.get('orderId')
+  const [orderDetails, setOrderDetails] = useState(null)
+  const [loading, setLoading] = useState(true)
+ 
   useEffect(() => {
-    setShow(true)
-  }, [])
-
+    const fetchOrder = async () => {
+      if (!orderId) {
+        setLoading(false)
+        return
+      }
+ 
+      try {
+        const response = await fetch(`/api/orders/${orderId}`)
+        if (response.ok) {
+          const data = await response.json()
+          setOrderDetails(data)
+        }
+      } catch (error) {
+        console.error('Error fetching order:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+ 
+    fetchOrder()
+  }, [orderId])
+ 
   return (
-    <main className="flex flex-col justify-center items-center min-h-screen px-6 text-center">
-
-      {/* Animated Checkmark */}
-      <div className={`transition-all duration-700 ${show ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}>
-        <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mb-6 mx-auto">
-          <svg className="w-12 h-12 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
+    <div className="min-h-screen bg-black text-white flex items-center justify-center px-4">
+      <div className="max-w-md w-full bg-white text-black rounded-lg p-8 text-center">
+        <div className="mb-6">
+          <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h1 className="text-3xl font-bold text-black mb-2">Order Confirmed!</h1>
+          <p className="text-gray-600">Thank you for your purchase.</p>
+        </div>
+ 
+        {loading ? (
+          <p className="text-black mb-6">Loading order details...</p>
+        ) : orderDetails ? (
+          <div className="bg-gray-100 rounded p-4 mb-6 text-left">
+            <div className="mb-3">
+              <p className="text-gray-600 text-sm">Order ID</p>
+              <p className="text-black font-bold text-lg">#{orderDetails.id}</p>
+            </div>
+            <div className="mb-3">
+              <p className="text-gray-600 text-sm">Total Amount</p>
+              <p className="text-black font-bold text-lg">₹{orderDetails.total?.toFixed(2)}</p>
+            </div>
+            <div>
+              <p className="text-gray-600 text-sm">Status</p>
+              <p className="text-green-600 font-bold text-lg capitalize">{orderDetails.status}</p>
+            </div>
+          </div>
+        ) : (
+          orderId && <p className="text-gray-600 mb-6">Could not load order details</p>
+        )}
+ 
+        <div className="space-y-3">
+          <p className="text-gray-600 text-sm">
+            We'll send you an email confirmation shortly. Your order will be delivered within 5-7 business days.
+          </p>
+ 
+          <div className="flex gap-3 mt-6">
+            <Link
+              href="/"
+              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition"
+            >
+              Home
+            </Link>
+            <Link
+              href="/products"
+              className="flex-1 bg-gray-300 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded transition"
+            >
+              Continue Shopping
+            </Link>
+          </div>
         </div>
       </div>
-
-      {/* Message */}
-      <div className={`transition-all duration-700 delay-300 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-        <h1 className="text-4xl font-bold text-gray-800 mb-4">
-          Order Placed Successfully! 🎉
-        </h1>
-        <p className="text-gray-500 text-lg mb-2">
-          Thank you for your purchase.
-        </p>
-        <p className="text-gray-400 mb-10">
-          Your order has been received and is being processed.
-        </p>
-
-        {/* Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href="/products"
-            className="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
-            Continue Shopping
-          </Link>
-          <Link href="/"
-            className="border border-gray-300 text-gray-600 px-8 py-3 rounded-xl font-bold hover:bg-gray-50 transition">
-            Back to Home
-          </Link>
-        </div>
-      </div>
-
-    </main>
+    </div>
   )
 }

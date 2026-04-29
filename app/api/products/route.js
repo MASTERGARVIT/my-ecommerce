@@ -1,37 +1,47 @@
 import { prisma } from '@/lib/prisma'
-
+ 
 // GET all products
-export async function GET() {
+export async function GET(request) {
   try {
     const products = await prisma.product.findMany({
-      orderBy: { createdAt: 'desc' }
+      orderBy: {
+        createdAt: 'desc',
+      },
     })
     return Response.json(products)
   } catch (error) {
-    console.error(error)
+    console.error('Error fetching products:', error)
     return Response.json({ error: error.message }, { status: 500 })
   }
 }
-
-// POST - create a new product
+ 
+// POST create new product
 export async function POST(request) {
   try {
     const body = await request.json()
-    const { name, description, price, image, stock } = body
-
+    const { name, price, description, image, stock } = body
+ 
+    // Validate input
+    if (!name || !price || !description || !image || stock === undefined) {
+      return Response.json(
+        { error: 'Missing required fields' },
+        { status: 400 }
+      )
+    }
+ 
     const product = await prisma.product.create({
       data: {
         name,
-        description,
         price: parseFloat(price),
+        description,
         image,
         stock: parseInt(stock),
-      }
+      },
     })
-
-    return Response.json(product, { status: 201 })
+ 
+    return Response.json(product)
   } catch (error) {
-    console.error(error)
+    console.error('Error creating product:', error)
     return Response.json({ error: error.message }, { status: 500 })
   }
 }
