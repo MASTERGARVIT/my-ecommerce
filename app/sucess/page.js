@@ -1,7 +1,7 @@
 'use client'
 
 export const dynamic = "force-dynamic";
-
+export const fetchCache = "force-no-store"; 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -20,7 +20,9 @@ export default function SuccessPage() {
       }
  
       try {
-        const response = await fetch(`/api/orders/${orderId}`)
+        const response = await fetch(`/api/orders/${orderId}`, {
+          cache: 'no-store', // Ensure we get fresh data  
+        })
         if (response.ok) {
           const data = await response.json()
           setOrderDetails(data)
