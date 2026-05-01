@@ -12,7 +12,7 @@ export default function CartPage() {
     return (
       <div className="flex flex-col justify-center items-center min-h-screen gap-4">
         <div className="text-6xl">🛒</div>
-        <h2 className="text-2xl font-bold text-gray-700">Your cart is empty</h2>
+        <h2 className="text-2xl font-bold text-blue-600">Your cart is empty</h2>
         <p className="text-gray-400">Add some products to get started</p>
         <Link href="/products"
           className="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
@@ -48,13 +48,13 @@ export default function CartPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
-                className="w-8 h-8 bg-gray-100 rounded-full font-bold hover:bg-gray-200 transition">
+                className="w-8 h-8 text-blue-600 rounded-full font-bold hover:bg-gray-200 transition">
                 −
               </button>
               <span className="w-8 text-center font-semibold">{item.quantity}</span>
               <button
                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                className="w-8 h-8 bg-gray-100 rounded-full font-bold hover:bg-gray-200 transition">
+                className="w-8 h-8 text-blue-600 rounded-full font-bold hover:bg-gray-200 transition">
                 +
               </button>
             </div>
